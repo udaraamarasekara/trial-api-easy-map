@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "Roles" AS ENUM ('ADMIN', 'RIDER', 'PASSENGER', 'SELLER');
+
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "role" "Roles" NOT NULL DEFAULT 'PASSENGER';

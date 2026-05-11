@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+enum Status {
+  PENDING
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+
+}
+
+
+
+enum Roles {
+  ADMIN
+  RIDER
+  PASSENGER
+  SELLER
+}
+
+model User {
+  id    Int     @id @default(autoincrement())
+  first_name  String
+  last_name String 
+  mobile String @unique
+  password String @unique
+  email String? @unique 
+  status Status @default(PENDING)
+  role Roles @default(PASSENGER)
+  refresh_token String? 
+  rider Rider?
+  trips Trip[]
+
+}
+model Rider {
+  id       Int   @id @default(autoincrement())
+  latitude  Decimal   
+  longitude Decimal
+  userId   Int @unique
+  user     User  @relation(fields: [userId], references: [id])
+  vehicle Vehicle?
+  trips Trip[]
+
+}
+
+model Vehicle {
+  id       Int   @id @default(autoincrement())
+  number  Decimal   
+  type Decimal
+  color   Int @unique
+  riderId   Int @unique
+  rider     Rider  @relation(fields: [riderId], references: [id])
+}
+
+
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String @unique
+  code      String
+  expiresAt DateTime
+}
+
+model Trip {
+  id       Int   @id @default(autoincrement())
+  route  Json  
+  passengerId Int?
+  passenger User?  @relation(fields: [passengerId], references: [id])
+  riderId   Int?
+  price     Decimal?
+  rider     Rider?  @relation(fields: [riderId], references: [id])
+  status Status @default(PENDING)
+}
